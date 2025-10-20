@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skulpt Pygame Test</title>
+    <script src="dist/skulpt.min.js"></script>
+    <script src="dist/skulpt-stdlib.js"></script>
+</head>
+<body>
+    <h1>Skulpt Pygame Test</h1>
+    <div id="pygame" style="border: 1px solid black; margin: 10px 0;"></div>
+    <textarea id="code" rows="15" cols="80">
+import pygame
+import sys
+
+# 初始化 pygame
+print("Initializing pygame...")
+pygame.init()
+
+# 设置显示模式
+print("Setting display mode...")
+screen = pygame.display.set_mode((640, 480))
+pygame.display.set_caption("Pygame Test")
+
+# 定义颜色
+WHITE = (255, 255, 255)
+RED = (255, 0, 0)
+GREEN = (0, 255, 0)
+BLUE = (0, 0, 255)
+
+# 填充背景
+print("Filling background...")
+screen.fill(WHITE)
+
+# 绘制一些形状
+print("Drawing shapes...")
+pygame.draw.rect(screen, RED, (50, 50, 100, 100))
+pygame.draw.circle(screen, GREEN, (300, 100), 50)
+pygame.draw.line(screen, BLUE, (100, 300), (500, 300), 5)
+
+# 更新显示
+print("Updating display...")
+pygame.display.flip()
+
+print("Pygame test completed successfully!")
+print("You should see a window with a red rectangle, green circle, and blue line.")
+    </textarea>
+    <br><br>
+    <button onclick="runCode()">运行代码</button>
+    <button onclick="stopCode()">停止</button>
+    <pre id="output"></pre>
+
+    <script type="text/javascript">
+        var outputElement = document.getElementById("output");
+        
+        function outf(text) {
+            outputElement.innerHTML = outputElement.innerHTML + text;
+        }
+
+        function builtinRead(x) {
+            if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined)
+                throw "File not found: '" + x + "'";
+            return Sk.builtinFiles["files"][x];
+        }
+
+        function runCode() {
+            var code = document.getElementById("code").value;
+            outputElement.innerHTML = '';
+            
+            Sk.pre = "output";
+            Sk.configure({
+                output: outf,
+                read: builtinRead
+            });
+            
+            try {
+                var myPromise = Sk.misceval.asyncToPromise(function() {
+                    return Sk.importMainWithBody("<stdin>", false, code, true);
+                });
+                
+                myPromise.then(function(mod) {
+                    console.log('success');
+                }, function(err) {
+                    console.log('error:', err);
+                    outf("Error: " + err.toString() + "\n");
+                });
+            } catch (e) {
+                outputElement.innerHTML += "Error: " + e.toString() + "\n";
+            }
+        }
+        
+        function stopCode() {
+            // 简单的停止功能，实际在 Skulpt 中停止运行需要更复杂的处理
+            outputElement.innerHTML += "停止执行\n";
+        }
+    </script>
+</body>
+</html>
